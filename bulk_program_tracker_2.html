@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>برنامج البلك ديالك</title>
+<style>
+  :root{
+    --bg: #14120f;
+    --bg-card: #1c1a16;
+    --ink: #ede7db;
+    --ink-dim: #9a9184;
+    --accent: #e8622c;
+    --accent-dim: #7a3419;
+    --line: #322d26;
+    --done: #4f7942;
+    --font-display: 'Oswald', 'Arial Narrow', sans-serif;
+    --font-body: 'Inter', -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    padding: 24px 16px 60px;
+    min-height:100vh;
+  }
+  .wrap{ max-width: 720px; margin:0 auto; }
+
+  header{ margin-bottom: 28px; text-align:center; }
+  header .kicker{
+    font-family:var(--font-display);
+    letter-spacing:.15em;
+    color:var(--accent);
+    font-size:13px;
+    text-transform:uppercase;
+  }
+  header h1{
+    font-family:var(--font-display);
+    font-size: 34px;
+    margin: 6px 0 4px;
+    letter-spacing:.02em;
+  }
+  header p{ color:var(--ink-dim); margin:0; font-size:14px; }
+
+  .goal-strip{
+    display:flex; justify-content:space-between; gap:8px;
+    background:var(--bg-card);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:14px 16px;
+    margin-bottom:22px;
+  }
+  .goal-strip div{ text-align:center; flex:1; }
+  .goal-strip .num{ font-family:var(--font-display); font-size:20px; color:var(--accent); }
+  .goal-strip .lbl{ font-size:11px; color:var(--ink-dim); margin-top:2px; }
+
+  .tabs{
+    display:flex; gap:6px; margin-bottom:16px;
+    background:var(--bg-card); padding:5px; border-radius:10px;
+    border:1px solid var(--line);
+  }
+  .tab{
+    flex:1; text-align:center; padding:9px 4px;
+    font-family:var(--font-display);
+    font-size:13px; letter-spacing:.03em;
+    color:var(--ink-dim); cursor:pointer;
+    border-radius:7px; transition:.15s;
+    user-select:none;
+  }
+  .tab.active{ background:var(--accent); color:#1a0e08; }
+
+  .panel{ display:none; }
+  .panel.active{ display:block; }
+
+  .section-title{
+    font-family:var(--font-display);
+    font-size:15px; color:var(--accent);
+    letter-spacing:.05em;
+    margin: 22px 0 10px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .section-title:first-child{ margin-top:4px; }
+  .section-title::after{
+    content:''; flex:1; height:1px; background:var(--line);
+  }
+
+  .row{
+    display:flex; align-items:center; gap:12px;
+    background:var(--bg-card);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:12px 14px;
+    margin-bottom:8px;
+    cursor:pointer;
+    transition:.15s;
+  }
+  .row:active{ transform:scale(0.99); }
+  .row.checked{
+    border-color: var(--done);
+    background: #1a2118;
+  }
+  .box{
+    width:22px; height:22px; min-width:22px;
+    border:2px solid var(--ink-dim);
+    border-radius:6px;
+    display:flex; align-items:center; justify-content:center;
+    transition:.15s;
+    font-size:14px;
+  }
+  .row.checked .box{
+    background:var(--done); border-color:var(--done); color:#0d1207;
+  }
+  .row-text{ flex:1; }
+  .row-title{ font-size:14.5px; font-weight:600; }
+  .row.checked .row-title{ text-decoration: line-through; color:var(--ink-dim); }
+  .row-sub{ font-size:12px; color:var(--ink-dim); margin-top:2px; }
+
+  .progress-wrap{
+    background:var(--bg-card); border:1px solid var(--line);
+    border-radius:10px; padding:12px 14px; margin-bottom:18px;
+    display:flex; align-items:center; gap:12px;
+  }
+  .progress-bar{ flex:1; height:8px; background:var(--line); border-radius:4px; overflow:hidden; }
+  .progress-fill{ height:100%; background:var(--accent); width:0%; transition:.3s; }
+  .progress-label{ font-family:var(--font-display); font-size:13px; color:var(--accent); min-width:44px; text-align:left; }
+
+  .reset-btn{
+    display:block; margin:26px auto 0; background:none;
+    border:1px solid var(--line); color:var(--ink-dim);
+    font-family:var(--font-body); font-size:12.5px;
+    padding:8px 18px; border-radius:20px; cursor:pointer;
+  }
+  .reset-btn:hover{ border-color:var(--accent); color:var(--accent); }
+
+  .note{
+    font-size:12px; color:var(--ink-dim); text-align:center;
+    margin-top:18px; line-height:1.6;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">Bulk Program</div>
+    <h1>البرنامج ديالك</h1>
+    <p>55kg ← الهدف 68kg · بلا فائض دهن</p>
+  </header>
+
+  <div class="goal-strip">
+    <div><div class="num">180</div><div class="lbl">CM</div></div>
+    <div><div class="num">55→68</div><div class="lbl">KG</div></div>
+    <div><div class="num">~2900</div><div class="lbl">KCAL/يوم</div></div>
+    <div><div class="num">~110</div><div class="lbl">g بروتين</div></div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="day1">تمرين 1</div>
+    <div class="tab" data-tab="day2">تمرين 2</div>
+    <div class="tab" data-tab="day3">تمرين 3</div>
+    <div class="tab" data-tab="meals">الأكل اليومي</div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-label" id="progLabel">0%</div>
+    <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+  </div>
+
+  <!-- DAY 1 -->
+  <div class="panel active" id="day1">
+    <div class="section-title">Full Body — يوم 1</div>
+    <div class="row" data-id="d1-1"><div class="box"></div><div class="row-text"><div class="row-title">Squat (بار)</div><div class="row-sub">4 x 6-8</div></div></div>
+    <div class="row" data-id="d1-2"><div class="box"></div><div class="row-text"><div class="row-title">Flat Bench Press</div><div class="row-sub">4 x 6-8</div></div></div>
+    <div class="row" data-id="d1-3"><div class="box"></div><div class="row-text"><div class="row-title">Bent-over Row</div><div class="row-sub">3 x 8-10</div></div></div>
+    <div class="row" data-id="d1-4"><div class="box"></div><div class="row-text"><div class="row-title">Overhead Press</div><div class="row-sub">3 x 8-10</div></div></div>
+    <div class="row" data-id="d1-5"><div class="box"></div><div class="row-text"><div class="row-title">Plank</div><div class="row-sub">3 x 30-45s</div></div></div>
+  </div>
+
+  <!-- DAY 2 -->
+  <div class="panel" id="day2">
+    <div class="section-title">Full Body — يوم 2</div>
+    <div class="row" data-id="d2-1"><div class="box"></div><div class="row-text"><div class="row-title">Deadlift</div><div class="row-sub">4 x 5-6</div></div></div>
+    <div class="row" data-id="d2-2"><div class="box"></div><div class="row-text"><div class="row-title">Incline Dumbbell Press</div><div class="row-sub">3 x 8-10</div></div></div>
+    <div class="row" data-id="d2-3"><div class="box"></div><div class="row-text"><div class="row-title">Pull-ups / Lat Pulldown</div><div class="row-sub">4 x 6-10</div></div></div>
+    <div class="row" data-id="d2-4"><div class="box"></div><div class="row-text"><div class="row-title">Leg Press</div><div class="row-sub">3 x 10-12</div></div></div>
+    <div class="row" data-id="d2-5"><div class="box"></div><div class="row-text"><div class="row-title">Barbell Curl</div><div class="row-sub">3 x 10</div></div></div>
+  </div>
+
+  <!-- DAY 3 -->
+  <div class="panel" id="day3">
+    <div class="section-title">Full Body — يوم 3</div>
+    <div class="row" data-id="d3-1"><div class="box"></div><div class="row-text"><div class="row-title">Front Squat</div><div class="row-sub">3 x 8</div></div></div>
+    <div class="row" data-id="d3-2"><div class="box"></div><div class="row-text"><div class="row-title">Dips / Close-grip Bench</div><div class="row-sub">3 x 8-10</div></div></div>
+    <div class="row" data-id="d3-3"><div class="box"></div><div class="row-text"><div class="row-title">Seated Cable Row</div><div class="row-sub">4 x 8-10</div></div></div>
+    <div class="row" data-id="d3-4"><div class="box"></div><div class="row-text"><div class="row-title">Dumbbell Shoulder Press</div><div class="row-sub">3 x 10</div></div></div>
+    <div class="row" data-id="d3-5"><div class="box"></div><div class="row-text"><div class="row-title">Romanian Deadlift</div><div class="row-sub">3 x 10</div></div></div>
+  </div>
+
+  <!-- MEALS -->
+  <div class="panel" id="meals">
+    <div class="section-title">الفطور</div>
+    <div class="row" data-id="m-1"><div class="box"></div><div class="row-text"><div class="row-title">4 بيضات</div></div></div>
+    <div class="row" data-id="m-2"><div class="box"></div><div class="row-text"><div class="row-title">خبز كامل + معلقة زبدة فول سوداني</div></div></div>
+    <div class="row" data-id="m-3"><div class="box"></div><div class="row-text"><div class="row-title">سكوب gainer + حليب</div></div></div>
+
+    <div class="section-title">سناك 1 (الضحى)</div>
+    <div class="row" data-id="m-4"><div class="box"></div><div class="row-text"><div class="row-title">علبة تونة + زيت زيتون</div></div></div>
+    <div class="row" data-id="m-5"><div class="box"></div><div class="row-text"><div class="row-title">شرحتين خبز</div></div></div>
+
+    <div class="section-title">الغداء</div>
+    <div class="row" data-id="m-6"><div class="box"></div><div class="row-text"><div class="row-title">رز أو معكرونة (طبق كبير)</div></div></div>
+    <div class="row" data-id="m-7"><div class="box"></div><div class="row-text"><div class="row-title">دجاج 200g</div></div></div>
+
+    <div class="section-title">سناك 2 (بعد العصر)</div>
+    <div class="row" data-id="m-8"><div class="box"></div><div class="row-text"><div class="row-title">زبادي (2 حبة)</div></div></div>
+    <div class="row" data-id="m-9"><div class="box"></div><div class="row-text"><div class="row-title">مكسرات / زبدة فول سوداني</div></div></div>
+
+    <div class="section-title">العشاء</div>
+    <div class="row" data-id="m-10"><div class="box"></div><div class="row-text"><div class="row-title">بطاطا (250-300g)</div></div></div>
+    <div class="row" data-id="m-11"><div class="box"></div><div class="row-text"><div class="row-title">دجاج أو تونة 150-200g</div></div></div>
+
+    <div class="section-title">قبل النوم</div>
+    <div class="row" data-id="m-12"><div class="box"></div><div class="row-text"><div class="row-title">كأس حليب كبير</div></div></div>
+  </div>
+
+  <button class="reset-btn" id="resetBtn">تصفير اليوم</button>
+  <p class="note">دابا التشيكات ديالك كتحفظ وحدها، حتى كي تسد الصفحة وتعاود تحلها. وكل نهار جديد كيبدا فارغ من راسو.</p>
+
+</div>
+
+<script>
+  const rows = document.querySelectorAll('.row');
+  const tabs = document.querySelectorAll('.tab');
+  const panels = document.querySelectorAll('.panel');
+  const STORAGE_KEY = 'bulk-tracker-today';
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  function updateProgress(){
+    const total = rows.length;
+    const done = document.querySelectorAll('.row.checked').length;
+    const pct = total ? Math.round((done/total)*100) : 0;
+    document.getElementById('progFill').style.width = pct + '%';
+    document.getElementById('progLabel').textContent = pct + '%';
+  }
+
+  function todayString(){
+    const d = new Date();
+    return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate();
+  }
+
+  function saveState(){
+    const checkedIds = Array.from(document.querySelectorAll('.row.checked')).map(r => r.dataset.id);
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ date: todayString(), checked: checkedIds }));
+    }catch(e){
+      console.error('تعذر الحفظ:', e);
+    }
+  }
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) { updateProgress(); return; }
+      const data = JSON.parse(raw);
+      // إلا تبدل النهار، نصفرو تلقائياً
+      if(data.date !== todayString()){
+        localStorage.removeItem(STORAGE_KEY);
+        updateProgress();
+        return;
+      }
+      data.checked.forEach(id => {
+        const row = document.querySelector('.row[data-id="' + id + '"]');
+        if(row){
+          row.classList.add('checked');
+          row.querySelector('.box').textContent = '✓';
+        }
+      });
+    }catch(e){
+      // ماكاينش داتا محفوظة بعد، عادي
+    }
+    updateProgress();
+  }
+
+  rows.forEach(row => {
+    row.addEventListener('click', () => {
+      row.classList.toggle('checked');
+      const box = row.querySelector('.box');
+      box.textContent = row.classList.contains('checked') ? '✓' : '';
+      updateProgress();
+      saveState();
+    });
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    rows.forEach(row => {
+      row.classList.remove('checked');
+      row.querySelector('.box').textContent = '';
+    });
+    updateProgress();
+    try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+  });
+
+  loadState();
+</script>
+</body>
+</html>
